@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chronicle://schemas/hero-definition.schema.json",
+  "title": "HeroDefinition",
+  "description": "Validated content contract for playable Chronicle heroes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "displayNameKey",
+    "originTags",
+    "faction",
+    "role",
+    "portraitAsset",
+    "battleAsset",
+    "baseStats",
+    "skills"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "description": "Stable lowercase slug used in saves and content references."
+    },
+    "displayNameKey": { "type": "string", "minLength": 1 },
+    "originTags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" }
+    },
+    "faction": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "description": "Localization key or stable faction ID, never pre-localized display text."
+    },
+    "role": {
+      "type": "string",
+      "enum": ["Guardian", "Duelist", "Arcanist", "Controller", "Ranger", "Sage"]
+    },
+    "portraitAsset": { "$ref": "#/$defs/assetReference" },
+    "battleAsset": { "$ref": "#/$defs/assetReference" },
+    "baseStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxHp", "attack", "defense", "critPercent", "haste"],
+      "properties": {
+        "maxHp": { "$ref": "#/$defs/positiveInteger" },
+        "attack": { "$ref": "#/$defs/positiveInteger" },
+        "defense": { "$ref": "#/$defs/nonNegativeInteger" },
+        "critPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "haste": { "$ref": "#/$defs/positiveInteger" }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passive", "basic", "ultimate"],
+      "properties": {
+        "passive": { "$ref": "#/$defs/skillDefinition" },
+        "basic": { "$ref": "#/$defs/skillDefinition" },
+        "ultimate": { "$ref": "#/$defs/skillDefinition" }
+      }
+    },
+    "rarity": { "type": "string", "enum": ["bronze", "silver", "gold", "iridescent"] },
+    "signatureRelicId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" }
+  },
+  "$defs": {
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "nonNegativeInteger": { "type": "integer", "minimum": 0 },
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId"],
+      "properties": {
+        "assetId": { "type": "string", "pattern": "^[a-z][a-z0-9/_-]*$" },
+        "attributionKey": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" }
+      }
+    },
+    "skillDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nameKey", "descriptionKey", "trigger", "effects"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+        "nameKey": { "type": "string", "minLength": 1 },
+        "descriptionKey": { "type": "string", "minLength": 1 },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "passive",
+            "onBasicHit",
+            "onBasicNthHit",
+            "onAllyLowHp",
+            "onAllyFall",
+            "onEverySeconds",
+            "manualUltimate",
+            "autoUltimate"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/effectDefinition" }
+        },
+        "cooldownSeconds": { "type": "number", "minimum": 0 },
+        "energyCost": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "effectDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effectType", "target", "value", "valueUnit"],
+      "properties": {
+        "effectType": {
+          "type": "string",
+          "enum": [
+            "damage",
+            "heal",
+            "shield",
+            "snare",
+            "weaken",
+            "cleanse",
+            "delay",
+            "drainEnergy",
+            "grantEnergy",
+            "statModifier",
+            "trueDamage"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "enum": ["self", "lowestHpAlly", "allAllies", "lowestHpEnemy", "highestAttackEnemy", "allEnemies", "frontRowAllies", "twoHighestAttackEnemies", "twoEnemies"]
+        },
+        "value": { "type": "number", "minimum": 0 },
+        "valueUnit": { "type": "string", "enum": ["flat", "percentAttack", "percentMaxHp", "percentDamage", "seconds", "energy"] },
+        "durationSeconds": { "type": "number", "minimum": 0 },
+        "hitCount": { "type": "integer", "minimum": 1 },
+        "maxStacks": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "hestia",
+      "displayNameKey": "hero.hestia.name",
+      "originTags": ["origin.greek", "origin.hearth_tradition"],
+      "faction": "faction.myth",
+      "role": "Guardian",
+      "portraitAsset": { "assetId": "heroes/hestia/portrait" },
+      "battleAsset": { "assetId": "heroes/hestia/battle" },
+      "baseStats": { "maxHp": 1320, "attack": 88, "defense": 92, "critPercent": 8, "haste": 82 },
+      "skills": {
+        "passive": { "id": "hearthward", "nameKey": "skill.hestia.hearthward.name", "descriptionKey": "skill.hestia.hearthward.description", "trigger": "passive", "effects": [{ "effectType": "statModifier", "target": "frontRowAllies", "value": 10, "valueUnit": "percentDamage" }] },
+        "basic": { "id": "hestia-basic", "nameKey": "skill.hestia.basic.name", "descriptionKey": "skill.hestia.basic.description", "trigger": "onBasicHit", "effects": [{ "effectType": "damage", "target": "lowestHpEnemy", "value": 100, "valueUnit": "percentAttack", "hitCount": 1 }] },
+        "ultimate": { "id": "kindled-sanctuary", "nameKey": "skill.hestia.kindled_sanctuary.name", "descriptionKey": "skill.hestia.kindled_sanctuary.description", "trigger": "manualUltimate", "effects": [{ "effectType": "shield", "target": "allAllies", "value": 18, "valueUnit": "percentMaxHp", "durationSeconds": 6 }], "energyCost": 100 }
+      }
+    }
+  ]
+}

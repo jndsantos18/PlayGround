@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chronicle://schemas/enemy-definition.schema.json",
+  "title": "EnemyDefinition",
+  "description": "Validated content contract for regular enemies and bosses.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "displayNameKey",
+    "family",
+    "role",
+    "silhouetteAsset",
+    "baseStats",
+    "weaknesses",
+    "resistances",
+    "behaviors"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "description": "Stable lowercase slug used in encounters and logs."
+    },
+    "displayNameKey": { "type": "string", "minLength": 1 },
+    "family": {
+      "type": "string",
+      "enum": ["clockwork-basilisk", "ash-harpy", "obsidian-golem", "mire-hydra", "void-wraith"]
+    },
+    "role": {
+      "type": "string",
+      "enum": ["Disruptor", "Backline hunter", "Bulwark", "Regenerator", "Energy leech"]
+    },
+    "silhouetteAsset": { "$ref": "#/$defs/assetReference" },
+    "baseStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxHp", "attack", "defense", "haste"],
+      "properties": {
+        "maxHp": { "$ref": "#/$defs/positiveInteger" },
+        "attack": { "$ref": "#/$defs/positiveInteger" },
+        "defense": { "$ref": "#/$defs/nonNegativeInteger" },
+        "haste": { "$ref": "#/$defs/positiveInteger" }
+      }
+    },
+    "weaknesses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/damageType" }
+    },
+    "resistances": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/damageType" }
+    },
+    "behaviors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/behaviorDefinition" }
+    },
+    "isBoss": { "type": "boolean", "default": false },
+    "bossModifiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hpMultiplier": { "type": "number", "minimum": 1 },
+        "attackMultiplier": { "type": "number", "minimum": 1 },
+        "controlDurationMultiplier": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "hardControlLockoutSeconds": { "type": "number", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "nonNegativeInteger": { "type": "integer", "minimum": 0 },
+    "damageType": {
+      "type": "string",
+      "enum": ["physical", "fire", "ice", "water", "lightning", "radiant", "shadow", "poison", "arcane"]
+    },
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId"],
+      "properties": {
+        "assetId": { "type": "string", "pattern": "^[a-z][a-z0-9/_-]*$" },
+        "attributionKey": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" }
+      }
+    },
+    "behaviorDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nameKey", "telegraphKey", "trigger", "effects"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+        "nameKey": { "type": "string", "minLength": 1 },
+        "telegraphKey": { "type": "string", "minLength": 1 },
+        "trigger": {
+          "type": "string",
+          "enum": ["everyAction", "energyFull", "hpBelowPercent", "timer", "phaseStart", "afterHeadDefeat"]
+        },
+        "hpThresholdPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "intervalSeconds": { "type": "number", "minimum": 0 },
+        "windupSeconds": { "type": "number", "minimum": 0.8 },
+        "canBeInterrupted": { "type": "boolean", "default": true },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/enemyEffectDefinition" }
+        }
+      }
+    },
+    "enemyEffectDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effectType", "target", "value", "valueUnit"],
+      "properties": {
+        "effectType": {
+          "type": "string",
+          "enum": ["damage", "heal", "shield", "burn", "snare", "petrify", "leech", "weaken", "drainEnergy", "grantEnergy", "statModifier", "summon", "healChannel"]
+        },
+        "target": {
+          "type": "string",
+          "enum": ["self", "lowestHpAlly", "highestHpAlly", "highestEnergyAlly", "allAllies", "frontRowAllies", "backRowAllies", "randomAlly", "targetedAlly", "allEnemies"]
+        },
+        "value": { "type": "number", "minimum": 0 },
+        "valueUnit": { "type": "string", "enum": ["flat", "percentAttack", "percentMaxHp", "percentDamage", "seconds", "energy", "count"] },
+        "durationSeconds": { "type": "number", "minimum": 0 },
+        "hitCount": { "type": "integer", "minimum": 1 },
+        "resistanceType": { "$ref": "#/$defs/damageType" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "clockwork-basilisk",
+      "displayNameKey": "enemy.clockwork_basilisk.name",
+      "family": "clockwork-basilisk",
+      "role": "Disruptor",
+      "silhouetteAsset": { "assetId": "enemies/clockwork-basilisk/silhouette" },
+      "baseStats": { "maxHp": 760, "attack": 78, "defense": 34, "haste": 88 },
+      "weaknesses": ["lightning"],
+      "resistances": ["poison"],
+      "behaviors": [
+        {
+          "id": "glass-gaze",
+          "nameKey": "enemy.clockwork_basilisk.gaze.name",
+          "telegraphKey": "enemy.clockwork_basilisk.gaze.telegraph",
+          "trigger": "timer",
+          "intervalSeconds": 6,
+          "windupSeconds": 2,
+          "canBeInterrupted": true,
+          "effects": [
+            { "effectType": "petrify", "target": "highestEnergyAlly", "value": 1.5, "valueUnit": "seconds", "durationSeconds": 1.5 },
+            { "effectType": "drainEnergy", "target": "highestEnergyAlly", "value": 25, "valueUnit": "energy" }
+          ]
+        }
+      ],
+      "isBoss": true,
+      "bossModifiers": { "hpMultiplier": 2.8, "attackMultiplier": 1.35, "controlDurationMultiplier": 0.5, "hardControlLockoutSeconds": 2 }
+    }
+  ]
+}

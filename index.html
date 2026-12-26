@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101117">
+  <title>Chronicle: Shards of the First Dawn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home"><span class="brand-mark">✦</span><span><b>CHRONICLE</b><small>SHARDS OF THE FIRST DAWN</small></span></a>
+      <div class="resources"><div class="resource"><span class="res-icon gold">◈</span><span><b id="gold">12.4K</b><small>GOLD</small></span><button class="plus" aria-label="Get gold">+</button></div><div class="resource"><span class="res-icon">✧</span><span><b id="gems">1,240</b><small>PRISMS</small></span><button class="plus" aria-label="Get prisms">+</button></div><div class="resource"><span class="res-icon blue">♙</span><span><b id="dust">840</b><small>HERO XP</small></span></div></div>
+      <div class="profile"><div class="avatar">A</div><span><b>ARBITER</b><small>LV. 18 · 12,840 POWER</small></span><span class="chevron">⌄</span></div>
+    </header>
+    <aside class="sidebar">
+      <div class="season-tag"><span class="live-dot"></span> SEASON 01 <b>·</b> THE LOST HOUR</div>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-view="battle"><span>⚔</span> Campaign <i>›</i></button>
+        <button class="nav-item" data-view="heroes"><span>♙</span> Heroes <em>6</em></button>
+        <button class="nav-item" data-view="hall"><span>✧</span> Resonating Hall</button>
+        <div class="nav-label">EXPEDITIONS</div>
+        <button class="nav-item" data-view="labyrinth"><span>⌘</span> Echo Labyrinth <i class="new">NEW</i></button>
+        <button class="nav-item" data-view="summon"><span>✦</span> Chronicle Gate <i class="badge">2</i></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="event-card"><div class="event-art">☼</div><small>LIMITED EVENT · 4D 12H</small><b>Threads of Fate</b><button data-action="event">Explore event <span>→</span></button></div><div class="bottom-links"><span>⚙ Settings</span><span>◉ Mail <i class="mail-dot"></i></span></div></div>
+    </aside>
+    <main id="main-content">
+      <section id="battle-view" class="view active-view">
+        <div class="page-heading"><div><div class="eyebrow"><span class="gold-text">CAMPAIGN</span><span class="slash">/</span> THE SUNKEN ARCHIVE</div><h1>Chapter 04 <span>—</span> The Drowned Index</h1></div><button class="icon-button" title="Battle settings">⚙</button></div>
+        <div class="battle-layout">
+          <div class="battle-main">
+            <div class="battle-stage" id="battle-stage">
+              <div class="stage-top"><div class="chapter-chip">ACT IV <span>·</span> 4-12</div><div class="stage-weather">◉ <span>TIME FRACTURE</span></div><div class="speed-control"><button data-speed="1" class="speed selected">1×</button><button data-speed="2" class="speed">2×</button><button data-speed="3" class="speed">3×</button></div></div>
+              <div class="stage-art"><div class="sun-orb"></div><div class="ruin ruin-one"></div><div class="ruin ruin-two"></div><div class="battle-ground"></div><div class="battle-banner"><span>WAVE <b id="wave-number">12</b></span><span class="banner-line"></span><span id="battle-status">ENGAGED</span></div>
+                <div class="unit-row enemy-row" id="enemy-row"></div><div class="unit-row ally-row" id="ally-row"></div>
+                <div class="battle-log" id="battle-log">The squad enters the Drowned Index.</div>
+              </div>
+              <div class="battle-controls"><div class="auto-status"><span class="live-dot"></span><span><b>AUTO BATTLE</b><small id="auto-label">TACTICAL AUTO · ON</small></span></div><button id="auto-toggle" class="toggle on" aria-label="Toggle auto battle"><span></span></button><button class="manual-button" id="ultimate-button">✦ <span>COMMAND ULTIMATES</span><kbd>SPACE</kbd></button><button class="retreat-button" id="retreat-button">Ⅱ <span>PAUSE</span></button></div>
+            </div>
+            <div class="squad-heading"><div><span class="eyebrow">YOUR FORMATION</span><h2>Vanguard <span>·</span> 5 / 5</h2></div><button class="text-button" data-view="heroes">EDIT SQUAD <span>↗</span></button></div>
+            <div class="squad-cards" id="squad-cards"></div>
+          </div>
+          <aside class="battle-rail">
+            <div class="panel afk-panel"><div class="panel-head"><div><span class="eyebrow">PASSIVE INCOME</span><h3>Chronicle cache</h3></div><span class="cache-icon">◈</span></div><div class="cache-time"><span class="live-dot"></span> ACCUMULATING <b id="afk-timer">03:42:18</b></div><div class="cache-rewards"><div><span class="reward-icon gold">◈</span><b id="afk-gold">+8,420</b><small>GOLD</small></div><div><span class="reward-icon purple">✧</span><b id="afk-xp">+1,260</b><small>HERO XP</small></div><div><span class="reward-icon teal">◇</span><b id="afk-gear">+36</b><small>GEAR DUST</small></div></div><button class="primary-button full" id="claim-button">CLAIM REWARDS <span>→</span></button><button class="patrol-button" id="patrol-button">⚡ QUICK PATROL <span>2 / 2</span></button><div class="cap-note">Cache reaches its 12h cap in <b>08:17:42</b></div></div>
+            <div class="panel progress-panel"><div class="panel-head"><div><span class="eyebrow">CHAPTER PROGRESS</span><h3>Lost in the stacks</h3></div><span class="progress-count">12<span> / 20</span></span></div><div class="progress-track"><i style="width:60%"></i></div><div class="progress-foot"><span>Next: <b>Archivist's Seal</b></span><span>◈ 2.4K</span></div><button class="outline-button" id="push-button">CHALLENGE NEXT WAVE <span>→</span></button></div>
+            <div class="panel tip-panel"><span class="tip-icon">✦</span><div><small>ARBITER'S NOTE</small><p>Move <b>Hestia</b> to the front to draw the Wraith's first strike away from your backline.</p></div></div>
+          </aside>
+        </div>
+      </section>
+      <section id="heroes-view" class="view"></section><section id="hall-view" class="view"></section><section id="labyrinth-view" class="view"></section><section id="summon-view" class="view"></section>
+      <footer class="footer-note">A quiet moment in the archive <span>✦</span> Your Chronicle is saved locally</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="game.js"></script>
+</body>
+</html>
