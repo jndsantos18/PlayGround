@@ -2,63 +2,34 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT="${PORT:-3000}"
 DIST_DIR="$PROJECT_DIR/dist"
-cd "$PROJECT_DIR"
-
+PORT="${PORT:-3000}"
+WEB_DIR="${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}"
+time cd "$PROJECT_DIR"
 /usr/bin/time -p test -n "$PORT"
-/usr/bin/time -p mkdir -p "$DIST_DIR"
+/usr/bin/time -p mkdir -p "$DIST_DIR" "$WEB_DIR"
 
-# Build an in-project static fallback when this starter repository has no app source.
-# Existing package projects keep their normal install/build workflow.
 if [[ -f "$PROJECT_DIR/package.json" ]]; then
   if [[ -f "$PROJECT_DIR/package-lock.json" ]]; then
     /usr/bin/time -p npm ci --no-audit --no-fund
+  elif [[ -f "$PROJECT_DIR/yarn.lock" ]]; then
+    /usr/bin/time -p yarn install --non-interactive
+  elif [[ -f "$PROJECT_DIR/pnpm-lock.yaml" ]]; then
+    /usr/bin/time -p pnpm install --no-frozen-lockfile
   else
     /usr/bin/time -p npm install --no-audit --no-fund
   fi
-  if node -e "const p=require('./package.json');process.exit(p.scripts?.build?0:1)"; then
+  if node -e 'const p=require("./package.json"); process.exit(p.scripts?.build ? 0 : 1)'; then
     /usr/bin/time -p npm run build
   fi
-  if [[ -f "$DIST_DIR/index.html" ]]; then
-    :
-  elif [[ -f "$PROJECT_DIR/index.html" ]]; then
+  if [[ ! -f "$DIST_DIR/index.html" && -f "$PROJECT_DIR/index.html" ]]; then
     /usr/bin/time -p cp "$PROJECT_DIR/index.html" "$DIST_DIR/index.html"
-  else
-    echo 'Build completed without dist/index.html or project index.html.' >&2
-    exit 1
   fi
-elif [[ ! -f "$DIST_DIR/index.html" ]]; then
-  /usr/bin/time -p tee "$DIST_DIR/index.html" >/dev/null <<'HTML'
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9f0da">
-<title>Wildling — Field Guide</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-:root{--ink:#17271e;--muted:#738077;--green:#277c53;--lime:#d9f282;--paper:#f5f6ef;--line:#e5e9df;--coral:#f7856f}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font-family:'DM Sans',sans-serif;min-height:100vh}button{font:inherit;cursor:pointer}.shell{max-width:1180px;margin:auto;padding:23px 36px 38px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{display:flex;align-items:center;gap:10px;font:700 18px 'Space Grotesk',sans-serif;letter-spacing:-.5px}.logo{width:35px;height:35px;border-radius:12px;background:#203f30;color:#d9f282;display:grid;place-items:center;font-size:19px}.top-right{display:flex;align-items:center;gap:18px}.day{font:11px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.avatar{width:36px;height:36px;border-radius:50%;background:#f4d8aa;display:grid;place-items:center;font-size:19px}.intro{display:flex;justify-content:space-between;align-items:end;margin:0 0 22px}.eyebrow{font:11px 'DM Mono',monospace;color:var(--green);letter-spacing:1.7px;text-transform:uppercase}.intro h1{font:700 clamp(28px,4vw,42px) 'Space Grotesk',sans-serif;letter-spacing:-1.8px;margin:7px 0 5px}.intro p{color:var(--muted);margin:0;font-size:14px}.xp{font:12px 'DM Mono',monospace;color:var(--muted);text-align:right}.xp strong{color:var(--ink);font-size:15px}.bar{width:134px;height:5px;background:#e4e8de;border-radius:8px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:63%;background:var(--green);border-radius:8px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.9fr);gap:20px}.scene{border-radius:23px;overflow:hidden;background:#c9e7bb;position:relative;min-height:420px;box-shadow:0 8px 28px #243b2510}.scene-head{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;z-index:2}.pill{background:#f7f8eeeb;border:1px solid #fff;border-radius:30px;padding:9px 13px;font:10px 'DM Mono',monospace;letter-spacing:.5px}.scene-art{position:absolute;inset:0;background:linear-gradient(180deg,#b8dcba 0%,#d3e7bd 58%,#ebdca7 100%);overflow:hidden}.sun{position:absolute;top:82px;right:70px;width:53px;height:53px;border-radius:50%;background:#ffe89d;box-shadow:0 0 60px #fff0b0}.hill{position:absolute;bottom:70px;width:110%;height:190px;left:-5%;border-radius:50% 50% 0 0;background:#78b987}.hill.two{bottom:35px;left:34%;background:#5caa76;height:165px;width:85%}.ground{position:absolute;bottom:-35px;width:120%;left:-10%;height:145px;border-radius:50% 50% 0 0;background:#37875c}.path{position:absolute;bottom:-30px;left:38%;height:190px;width:26%;background:#dcbf86;transform:perspective(150px) rotateX(12deg);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}.tree{position:absolute;bottom:140px;width:24px;height:100px;background:#805b45;border-radius:9px}.tree:before{content:'';position:absolute;bottom:46px;left:-35px;width:94px;height:86px;border-radius:48% 52% 40% 45%;background:#327d57;box-shadow:20px -20px 0 -7px #3e9864,-22px -8px 0 -11px #469c69}.t1{left:11%;transform:scale(.78)}.t2{right:14%;transform:scale(1.12)}.t3{left:28%;bottom:116px;transform:scale(.62)}.flowers{position:absolute;bottom:68px;left:12%;font-size:21px;letter-spacing:13px;filter:saturate(.8)}.creature{position:absolute;z-index:1;bottom:88px;left:53%;font-size:91px;transform:translateX(-50%);filter:drop-shadow(0 10px 5px #224d3840);animation:bob 2.8s ease-in-out infinite}@keyframes bob{50%{transform:translate(-50%,-7px)}}.scene-note{position:absolute;bottom:18px;left:20px;right:20px;color:#f7f8ed;font-size:12px;text-shadow:0 1px 4px #16472c}.scene-note strong{display:block;font:600 18px 'Space Grotesk',sans-serif;margin-bottom:3px}.scene-controls{position:absolute;right:19px;bottom:20px;display:flex;gap:8px}.icon-btn{border:1px solid #ffffffa8;background:#f8f9efeb;color:var(--ink);border-radius:12px;padding:10px 13px;font-size:12px}.side{display:flex;flex-direction:column;gap:16px}.card{background:#fff;border:1px solid #edf0e8;border-radius:19px;padding:19px 20px;box-shadow:0 6px 20px #253d2508}.card-title{display:flex;justify-content:space-between;align-items:center;font:600 15px 'Space Grotesk',sans-serif;margin-bottom:15px}.card-title small{font:10px 'DM Mono',monospace;color:var(--muted)}.party{display:flex;align-items:center;gap:12px}.portrait{width:48px;height:48px;border-radius:15px;background:#e9f2d8;display:grid;place-items:center;font-size:29px}.party-name{font-weight:700;font-size:13px}.party-meta{color:var(--muted);font:10px 'DM Mono',monospace;margin-top:4px}.hp{height:5px;width:118px;background:#edf0e9;border-radius:8px;margin-top:8px}.hp i{display:block;background:#76b969;width:86%;height:100%;border-radius:8px}.party-count{margin-left:auto;text-align:right;color:var(--muted);font:10px 'DM Mono',monospace}.quest{display:flex;gap:11px;align-items:start}.check{width:19px;height:19px;border:1px solid #cbd5c7;border-radius:6px;display:grid;place-items:center;font-size:11px;color:var(--green);flex:none}.quest b{font-size:12px}.quest p{font-size:11px;color:var(--muted);margin:4px 0 0}.quest-count{margin-left:auto;font:10px 'DM Mono',monospace;color:var(--green)}.collection{display:flex;gap:8px}.slot{height:50px;flex:1;border:1px dashed #dbe2d7;border-radius:12px;display:grid;place-items:center;font-size:23px;background:#fafbf7}.slot.empty{font-size:11px;color:#c3cbbf}.log{height:17px;margin:12px 0 0;color:var(--green);font-size:11px}.actions{display:flex;gap:10px;margin-top:18px}.primary,.secondary{border:0;border-radius:13px;padding:14px 17px;font-weight:700;font-size:12px;transition:.15s}.primary{background:#235f42;color:white;flex:1;box-shadow:0 5px 12px #235f4230}.primary:hover{background:#174c33;transform:translateY(-1px)}.secondary{background:#edf2e9;color:#315541}.bottom{display:flex;justify-content:center;gap:28px;margin-top:19px;color:#9aa49a;font:10px 'DM Mono',monospace}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;background:#1d3f2e;color:#fff;padding:12px 17px;border-radius:12px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){.shell{padding:16px 16px 25px}.top{margin-bottom:22px}.day{display:none}.intro{align-items:center}.intro p{font-size:12px;max-width:240px}.xp{font-size:10px}.bar{width:90px}.layout{grid-template-columns:1fr;gap:13px}.scene{min-height:365px}.scene-art{min-height:365px}.scene-head{top:14px;left:14px;right:14px}.pill{font-size:9px;padding:8px 10px}.sun{top:75px;right:48px;width:44px;height:44px}.creature{font-size:82px;bottom:78px}.hill{height:160px;bottom:60px}.ground{height:120px}.tree{bottom:120px}.t2{right:8%}.t1{left:7%}.scene-note{left:15px;bottom:15px}.scene-controls{right:13px;bottom:14px}.icon-btn{padding:9px 10px}.side{display:grid;grid-template-columns:1fr 1fr;gap:11px}.card{padding:15px}.card-title{margin-bottom:12px;font-size:14px}.party{gap:8px}.portrait{width:40px;height:40px;font-size:25px}.hp{width:82px}.party-count{font-size:9px}.quest{gap:8px}.quest p{line-height:1.35}.collection{gap:5px}.slot{height:42px;font-size:19px}.actions{margin-top:13px}.bottom{gap:14px;margin-top:14px;font-size:9px}}@media(max-width:370px){.side{grid-template-columns:1fr}.scene{min-height:340px}.xp{display:none}.bottom{gap:8px;font-size:8px}}
-</style></head>
-<body><main class="shell"><header class="top"><div class="brand"><span class="logo">✳</span> WILDLING <span style="font:10px 'DM Mono';color:#8e9a8d;letter-spacing:1px">FIELD GUIDE</span></div><div class="top-right"><span class="day">DAY 04 &nbsp;·&nbsp; MOSSGLEN TRAIL</span><span class="avatar">🧢</span></div></header>
-<section class="intro"><div><div class="eyebrow">Your little expedition</div><h1>Out in the wild.</h1><p>Every path has a surprise. What will you find today?</p></div><div class="xp"><strong>LEVEL 03</strong><div class="bar"><i></i></div>420 / 600 XP</div></section>
-<div class="layout"><section><div class="scene"><div class="scene-art"><div class="sun"></div><div class="hill"></div><div class="hill two"></div><div class="path"></div><div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="flowers">✿ · ✿ · ✿</div><div class="creature" id="wild">🦊</div></div><div class="scene-head"><span class="pill">📍 &nbsp;MOSSGLEN MEADOW</span><span class="pill" id="weather">☀ &nbsp;CLEAR SKIES</span></div><div class="scene-note"><strong id="wild-name">A curious Spriglet</strong><span id="scene-caption">Something rustles in the tall grass…</span></div><div class="scene-controls"><button class="icon-btn" id="map">⌖ &nbsp;Explore</button><button class="icon-btn" id="sound" aria-label="Toggle music">♫</button></div></div>
-<div class="actions"><button class="primary" id="encounter">🌿 &nbsp;Explore the meadow</button><button class="secondary" id="throw">✦ &nbsp;Toss a snack</button></div><p class="log" id="log" aria-live="polite">The trail is peaceful. Your Spriglet is ready to explore.</p></section>
-<aside class="side"><section class="card"><div class="card-title">Your companion <small>TEAM 01 / 03</small></div><div class="party"><div class="portrait">🦊</div><div><div class="party-name">Spriglet</div><div class="party-meta">LV 05 &nbsp;·&nbsp; LEAF</div><div class="hp"><i></i></div></div><div class="party-count">24 / 28<br>HP</div></div></section>
-<section class="card"><div class="card-title">Today's little quest <small>01 / 03</small></div><div class="quest"><span class="check" id="check">✓</span><div><b>Say hello to a wildling</b><p>Meet a new friend on the trail</p></div><span class="quest-count" id="quest-count">1/1</span></div></section>
-<section class="card"><div class="card-title">Field journal <small id="collection-count">01 FOUND</small></div><div class="collection" id="collection"><div class="slot">🦊</div><div class="slot empty">＋</div><div class="slot empty">＋</div><div class="slot empty">＋</div></div></section></aside></div>
-<footer class="bottom"><span>✦ &nbsp; A WORLD TO WANDER</span><span>12 WILDLINGS NEARBY</span><span>✿ &nbsp; TAKE YOUR TIME</span></footer></main><div class="toast" id="toast"></div>
-<script>
-const wildlings=[{name:'A curious Spriglet',icon:'🦊',kind:'LEAF',caption:'It peeks out from the fern, ears twitching.'},{name:'A sleepy Pebblit',icon:'🐻',kind:'EARTH',caption:'A round little friend is napping in the sun.'},{name:'A glimmering Puffin',icon:'🐦',kind:'SKY',caption:'A bright song flutters down from the treetops.'},{name:'A shy Mossbun',icon:'🐰',kind:'LEAF',caption:'Two soft ears pop up between the flowers.'},{name:'A curious Emberkit',icon:'🐱',kind:'EMBER',caption:'Tiny sparks dance where the warm stones glow.'},{name:'A bubbly Driftfin',icon:'🐸',kind:'WATER',caption:'A happy splash ripples across the creek.'}];let index=0,found=1,seen=false;const $=id=>document.getElementById(id);function msg(text){$('log').textContent=text;$('toast').textContent=text;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}function encounter(){index=(index+1+Math.floor(Math.random()*4))%wildlings.length;const w=wildlings[index];$('wild').textContent=w.icon;$('wild-name').textContent=w.name;$('scene-caption').textContent=w.caption;$('weather').textContent=['☀  CLEAR SKIES','☁  SOFT BREEZE','✦  GOLDEN HOUR'][Math.floor(Math.random()*3)];seen=true;$('check').textContent='✓';$('quest-count').textContent='1/1';msg(`${w.name} appeared! It looks friendly…`)}$('encounter').addEventListener('click',encounter);$('map').addEventListener('click',()=>{encounter();msg('You wandered a little farther down the trail.')});$('throw').addEventListener('click',()=>{if(!seen){msg('Look around first — a wildling might be nearby!');return}if(found>=4){msg('Your field journal is full for today. What a lovely collection!');return}const w=wildlings[index];found++;const slot=document.querySelectorAll('.slot')[found-1];slot.textContent=w.icon;slot.classList.remove('empty');$('collection-count').textContent=String(found).padStart(2,'0')+' FOUND';msg(`${w.name.split(' ')[1]} happily joins your field journal!`);seen=false});$('sound').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫';msg('A little birdsong follows you along the trail.')});
-</script></body></html>
-HTML
 fi
 
-# Keep the deployment record in worker metadata, but point only at in-project build output.
-/usr/bin/time -p mkdir -p "${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}"
-/usr/bin/time -p node -e 'const fs=require("node:fs");const path=require("node:path");const project=process.argv[1],directory=process.argv[2],target=process.argv[3];if(!fs.existsSync(path.join(directory,"index.html")))throw Error("Built static directory has no index.html");fs.writeFileSync(target,JSON.stringify({project,directory})+"\n")' "$PROJECT_DIR" "$DIST_DIR" "${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}/deployment-output.json"
+[[ -f "$DIST_DIR/index.html" ]] || { echo "No built static entry found at $DIST_DIR/index.html" >&2; exit 1; }
+/usr/bin/time -p node -e 'const fs=require("node:fs");const path=require("node:path");const project=process.argv[1],directory=process.argv[2],target=process.argv[3];if(!path.isAbsolute(directory)||!directory.startsWith(project+path.sep))throw Error("Built directory must be inside project");fs.writeFileSync(target,JSON.stringify({project,directory})+"\n")' "$PROJECT_DIR" "$DIST_DIR" "$WEB_DIR/deployment-output.json"
 
-# Serve the built static directory in the foreground for the controller-owned tmux session.
 /usr/bin/time -p node - "$DIST_DIR" "$PORT" <<'NODE'
 const http = require('node:http');
 const fs = require('node:fs');
@@ -71,7 +42,11 @@ http.createServer((req,res)=>{
   try { pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname); } catch { res.writeHead(400).end('Bad request'); return; }
   let file = path.resolve(root,'.'+pathname);
   if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403).end('Forbidden'); return; }
-  try { if (fs.statSync(file).isDirectory()) file = path.join(file,'index.html'); const body=fs.readFileSync(file); res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-cache'}); res.end(body); }
-  catch { res.writeHead(404,{'content-type':'text/plain'}).end('Not found'); }
+  try {
+    if (fs.statSync(file).isDirectory()) file = path.join(file,'index.html');
+    const body = fs.readFileSync(file);
+    res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-cache'});
+    res.end(body);
+  } catch { res.writeHead(404,{'content-type':'text/plain'}).end('Not found'); }
 }).listen(port,'0.0.0.0',()=>console.log(`Serving ${root} on 0.0.0.0:${port}`));
 NODE
